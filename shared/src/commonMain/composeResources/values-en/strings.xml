@@ -32,4 +32,7 @@
     <string name="settings_data_source">Data source</string>
     <string name="settings_data_source_desc">Questions and answers come from the Stack Exchange Network and are licensed under CC BY-SA 4.0.</string>
     <string name="settings_disclaimer">Stos is an unofficial client, not affiliated with or endorsed by Stack Exchange Inc.</string>
+    <string name="login_to_account">Login to your account</string>
+    <string name="next">Next</string>
+    <string name="cancel">Cancel</string>
 </resources>
