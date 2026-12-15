@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.kotlinJvm)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.hotswan.compiler)
 }
 
 val versionProperties = Properties().apply {
@@ -23,11 +24,16 @@ dependencies {
 
     implementation(libs.compose.uiToolingPreview)
 
+    implementation(libs.hotswan.interpreter.runtime.core)
+
     implementation(libs.slf4j)
 }
 
 kotlin {
     jvmToolchain(21)
+    compilerOptions {
+        freeCompilerArgs.add("-Xwhen-expressions=inline")
+    }
 }
 
 compose.desktop {

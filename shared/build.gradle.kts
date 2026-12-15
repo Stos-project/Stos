@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.buildkonfig)
     alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.hotswan.compiler)
 }
 
 val localProperties = Properties().apply {
@@ -17,7 +18,12 @@ val localProperties = Properties().apply {
 }
 
 kotlin {
-    jvm()
+    jvm {
+        compilerOptions {
+            jvmTarget = JvmTarget.JVM_21
+            freeCompilerArgs.add("-Xwhen-expressions=inline")
+        }
+    }
 
     android {
        namespace = "com.m4ykey.stos.shared"

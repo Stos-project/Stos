@@ -4,12 +4,16 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,67 +37,82 @@ import stos.shared.generated.resources.ic_view
 
 @Composable
 fun QuestionListItem(
-    modifier : Modifier = Modifier,
-    item : QuestionItem,
-    onQuestionClick : (Int) -> Unit,
-    onOwnerClick : (Int) -> Unit= {}
+    modifier: Modifier = Modifier,
+    item: QuestionItem,
+    onQuestionClick: (Int) -> Unit,
+    onOwnerClick: (Int) -> Unit = {}
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onQuestionClick(item.questionId) }
+    ElevatedCard(
+        onClick = { onQuestionClick(item.questionId) },
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge
     ) {
-        Row(
-            modifier = modifier
+        Column(
+            modifier = Modifier
                 .fillMaxWidth()
-                .clickable { onOwnerClick(item.owner.userId) },
-            verticalAlignment = Alignment.CenterVertically
+                .padding(horizontal = 18.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            UserCard(profileImage = item.owner.profileImage)
-            Spacer(modifier = modifier.width(10.dp))
-            Column(modifier = Modifier.fillMaxWidth()) {
-                TextMarkdown(
-                    text = item.owner.displayName,
-                    fontSize = 14.sp,
-                    alignment = Alignment.TopStart
-                )
-                Text(
-                    text = formatReputation(item.owner.reputation),
-                    fontSize = 12.sp
-                )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onOwnerClick(item.owner.userId) },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                UserCard(size = 42.dp, profileImage = item.owner.profileImage)
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    TextMarkdown(
+                        text = item.owner.displayName,
+                        fontSize = 14.sp,
+                        alignment = Alignment.TopStart
+                    )
+                    Text(
+                        text = formatReputation(item.owner.reputation),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
+
+            TextMarkdown(
+                alignment = Alignment.TopStart,
+                text = item.title,
+                fontSize = 18.sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+            )
+
+            QuestionInfoRow(
+                downVoteCount = item.downVoteCount,
+                upVoteCount = item.upVoteCount,
+                answerCount = item.answerCount,
+                viewCount = item.viewCount
+            )
+
+            Text(
+                text = formatCreationDate(item.creationDate.toLong()),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
-        TextMarkdown(
-            alignment = Alignment.TopStart,
-            text = item.title
-        )
-        QuestionInfoRow(
-            downVoteCount = item.downVoteCount,
-            upVoteCount = item.upVoteCount,
-            answerCount = item.answerCount,
-            viewCount = item.viewCount
-        )
-        Text(
-            text = formatCreationDate(item.creationDate.toLong()),
-            fontSize = 13.sp
-        )
     }
 }
 
 @Composable
 fun QuestionInfoRow(
-    modifier : Modifier = Modifier,
+    modifier: Modifier = Modifier,
     downVoteCount: Int,
     upVoteCount: Int,
-    answerCount : Int,
-    viewCount : Int
+    answerCount: Int,
+    viewCount: Int
 ) {
-    Row(
+    FlowRow(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(15.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         QuestionInfoItem(
-            text = getVoteCount(isDownVote = downVoteCount > 1, downVoteCount, upVoteCount).toInt(),
+            text = getVoteCount(downVoteCount > 1, downVoteCount, upVoteCount).toInt(),
             icon = getArrowPosition(downVoteCount > 1)
         )
         QuestionInfoItem(
@@ -107,16 +126,12 @@ fun QuestionInfoRow(
     }
 }
 
-fun getVoteCount(isDownVote : Boolean, downVoteCount : Int, upVoteCount : Int) : String {
-    return if (isDownVote) {
-        "-${downVoteCount}"
-    } else {
-        "$upVoteCount"
-    }
+fun getVoteCount(isDownVote: Boolean, downVoteCount: Int, upVoteCount: Int): String {
+    return if (isDownVote) "-$downVoteCount" else "$upVoteCount"
 }
 
 @Composable
-fun getArrowPosition(isDownVote: Boolean) : Painter {
+fun getArrowPosition(isDownVote: Boolean): Painter {
     return if (isDownVote) {
         painterResource(Res.drawable.ic_arrow_down)
     } else {
@@ -126,24 +141,32 @@ fun getArrowPosition(isDownVote: Boolean) : Painter {
 
 @Composable
 fun QuestionInfoItem(
-    icon : Painter,
-    text : Int
+    icon: Painter,
+    text: Int
 ) {
-    val color = MaterialTheme.colorScheme.onSurface
-
-    Row(
-        verticalAlignment = Alignment.CenterVertically
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh
     ) {
-        Image(
-            painter = icon,
-            contentDescription = null,
-            modifier = Modifier.size(14.dp),
-            colorFilter = ColorFilter.tint(color = color, blendMode = BlendMode.SrcIn)
-        )
-        Spacer(modifier = Modifier.width(5.dp))
-        Text(
-            text = text.toString(),
-            fontSize = 14.sp
-        )
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(
+                painter = icon,
+                contentDescription = null,
+                modifier = Modifier.size(14.dp),
+                colorFilter = ColorFilter.tint(
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    blendMode = BlendMode.SrcIn
+                )
+            )
+            Spacer(modifier = Modifier.width(5.dp))
+            Text(
+                text = text.toString(),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
     }
 }
