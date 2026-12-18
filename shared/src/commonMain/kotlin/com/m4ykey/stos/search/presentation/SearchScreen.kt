@@ -1,56 +1,65 @@
 package com.m4ykey.stos.search.presentation
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.lazy.staggeredgrid.LazyHorizontalStaggeredGrid
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
-import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.paging.LoadState
-import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.paging.compose.itemKey
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.m4ykey.stos.core.ui.ActionButton
 import com.m4ykey.stos.core.ui.AppScaffold
 import com.m4ykey.stos.core.ui.ErrorItem
-import com.m4ykey.stos.core.ui.LoadingItem
+import com.m4ykey.stos.search.presentation.state.TagsState
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import stos.shared.generated.resources.Res
+import stos.shared.generated.resources.all_tags
 import stos.shared.generated.resources.back
+import stos.shared.generated.resources.collapse_tags
+import stos.shared.generated.resources.filter_tags
 import stos.shared.generated.resources.ic_arrow_back
 import stos.shared.generated.resources.ic_close
 import stos.shared.generated.resources.ic_search
+import stos.shared.generated.resources.no_tags
 import stos.shared.generated.resources.search
 import stos.shared.generated.resources.tags
+
+private const val COLLAPSED_TAG_COUNT = 12
 
 @Composable
 fun SearchScreen(
     onBack : () -> Unit,
-    onSearch: (String) -> Unit,
+    onSearch : (String) -> Unit,
+    onTagClick : (String) -> Unit,
     viewModel : SearchViewModel = koinViewModel()
 ) {
     var value by rememberSaveable { mutableStateOf("") }
@@ -71,6 +80,7 @@ fun SearchScreen(
                 onSearch = {
                     if (value.isNotBlank()) onSearch(value.trim())
                 },
+                onTagClick = onTagClick,
                 viewModel = viewModel
             )
         }
@@ -80,59 +90,133 @@ fun SearchScreen(
 @Composable
 fun SearchScreenContent(
     value : String,
-    onValueChange: (String) -> Unit,
+    onValueChange : (String) -> Unit,
     onSearch : () -> Unit,
-    viewModel: SearchViewModel
+    onTagClick : (String) -> Unit,
+    viewModel : SearchViewModel
 ) {
-    val tags = viewModel.tagFlow.collectAsLazyPagingItems()
-    val lazyGridState = rememberLazyStaggeredGridState()
+    val tagsState by viewModel.tagsState.collectAsStateWithLifecycle()
 
-    Column(
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(10.dp)
+            .padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        SearchText(
-            value = value,
-            onValueChange = onValueChange,
-            onSearch = onSearch
-        )
-        Spacer(modifier = Modifier.height(10.dp))
-        Text(
-            text = stringResource(Res.string.tags),
+        item {
+            SearchText(
+                value = value,
+                onValueChange = onValueChange,
+                onSearch = onSearch
+            )
+        }
+        item {
+            TagsSection(
+                state = tagsState,
+                onRetry = viewModel::retryTags,
+                onTagClick = onTagClick
+            )
+        }
+    }
+}
+
+@Composable
+fun TagsSection(
+    state : TagsState,
+    onRetry : () -> Unit,
+    onTagClick : (String) -> Unit,
+    modifier : Modifier = Modifier
+) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    var filter by rememberSaveable { mutableStateOf("") }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .animateContentSize()
+    ) {
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            fontSize = 20.sp,
-            fontWeight = FontWeight.SemiBold
-        )
-        when (val loadState = tags.loadState.refresh) {
-            is LoadState.Loading -> LoadingItem()
-            is LoadState.Error -> {
-                ErrorItem(
-                    message = loadState.error.message ?: "Loading error",
-                    onRetry = { tags.retry() }
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(Res.string.tags),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleMedium
+            )
+            if (state is TagsState.Success && state.tags.size > COLLAPSED_TAG_COUNT) {
+                TextButton(onClick = {
+                    expanded = !expanded
+                    if (!expanded) filter = ""
+                }) {
+                    Text(
+                        stringResource(
+                            if (expanded) Res.string.collapse_tags
+                            else Res.string.all_tags
+                        )
+                    )
+                }
+            }
+        }
+
+        when (state) {
+            is TagsState.Loading -> {
+                LinearProgressIndicator(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp)
                 )
             }
-            is LoadState.NotLoading -> {
-                LazyHorizontalStaggeredGrid(
-                    rows = StaggeredGridCells.Fixed(3),
-                    modifier = Modifier
-                        .height(150.dp)
-                        .fillMaxWidth(),
-                    state = lazyGridState,
-                    horizontalItemSpacing = 10.dp
-                ) {
-                    items(
-                        count = tags.itemCount,
-                        key = tags.itemKey { it.name }
-                    ) { index ->
-                        val tag = tags[index]
 
-                        tag?.let { item ->
-                            FilterChip(
-                                selected = false,
-                                onClick = {},
-                                label = { Text(text = item.name) },
-                                modifier = Modifier.wrapContentSize(),
+            is TagsState.Error -> {
+                ErrorItem(
+                    message = state.message,
+                    onRetry = onRetry
+                )
+            }
+
+            is TagsState.Success -> {
+                if (expanded) {
+                    OutlinedTextField(
+                        value = filter,
+                        onValueChange = { filter = it },
+                        singleLine = true,
+                        shape = RoundedCornerShape(28.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            focusedBorderColor = Color.Transparent,
+                            unfocusedBorderColor = Color.Transparent
+                        ),
+                        placeholder = { Text(stringResource(Res.string.filter_tags)) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp)
+                    )
+                }
+
+                val visible = when {
+                    !expanded -> state.tags.take(COLLAPSED_TAG_COUNT)
+                    filter.isBlank() -> state.tags
+                    else -> state.tags.filter { it.name.contains(filter.trim(), ignoreCase = true) }
+                }
+
+                if (visible.isEmpty()) {
+                    Text(
+                        text = stringResource(Res.string.no_tags),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        visible.forEach { tag ->
+                            AssistChip(
+                                onClick = { onTagClick(tag.name) },
+                                label = { Text(tag.name) }
                             )
                         }
                     }
@@ -155,6 +239,15 @@ fun SearchText(
         modifier = modifier.fillMaxWidth(),
         value = value,
         onValueChange = onValueChange,
+        shape = RoundedCornerShape(28.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            focusedBorderColor = MaterialTheme.colorScheme.onPrimary,
+            unfocusedBorderColor = Color.Transparent,
+            focusedLeadingIconColor = MaterialTheme.colorScheme.primary,
+            unfocusedLeadingIconColor = MaterialTheme.colorScheme.onSurfaceVariant
+        ),
         leadingIcon = {
             Icon(
                 contentDescription = null,

@@ -1,5 +1,7 @@
 package com.m4ykey.stos.di
 
+import com.m4ykey.stos.settings.data.AndroidThemePreferenceStore
+import com.m4ykey.stos.settings.data.ThemePreferenceStore
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.okhttp.OkHttp
 import okhttp3.ConnectionPool
@@ -19,4 +21,5 @@ actual val platformModule: Module
                 }
             }
         }
+        single<ThemePreferenceStore> { AndroidThemePreferenceStore() }
     }

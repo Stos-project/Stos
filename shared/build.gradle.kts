@@ -17,6 +17,10 @@ val localProperties = Properties().apply {
     if (file.exists()) load(FileInputStream(file))
 }
 
+val versionProperties = Properties().apply {
+    load(rootProject.file("version.properties").inputStream())
+}
+
 kotlin {
     jvm {
         compilerOptions {
@@ -107,6 +111,11 @@ buildkonfig {
             value = localProperties.getProperty("k")
                 ?: System.getenv("k")
                 ?: ""
+        )
+        buildConfigField(
+            type = com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING,
+            name = "VERSION",
+            value = "${versionProperties["versionMajor"]}.${versionProperties["versionMinor"]}.${versionProperties["versionPatch"]}"
         )
     }
 }
