@@ -8,7 +8,12 @@ plugins {
 }
 
 kotlin {
-    jvm()
+    jvm {
+        compilerOptions {
+            jvmTarget = JvmTarget.JVM_21
+            freeCompilerArgs.add("-Xwhen-expressions=inline")
+        }
+    }
 
     android {
         namespace = "com.m4ykey.text_markdown"

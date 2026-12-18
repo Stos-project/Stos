@@ -100,6 +100,9 @@ fun AppNavigation(modifier : Modifier = Modifier) {
                     onBack = ::navigateBack,
                     onSearch = { key ->
                         navigateTo(Route.SearchList(key))
+                    },
+                    onTagClick = { tag ->
+                        navigateTo(Route.QuestionTag(tag))
                     }
                 )
             }

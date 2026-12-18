@@ -9,24 +9,25 @@ androidx-core = "1.19.1"
 androidx-espresso = "3.7.0"
 androidx-lifecycle = "2.11.0"
 androidx-testExt = "1.3.0"
-composeMultiplatform = "1.12.2"
+composeMultiplatform = "1.13.0"
 junit = "4.13.2"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 kotlinx-coroutines = "1.11.0"
-material3 = "1.12.0-alpha03"
+material3 = "1.13.0"
 kotlinx-serialization = "1.13.0"
 navigation3 = "1.2.0"
-ktor = "3.6.1"
+ktor = "3.6.2"
 paging = "3.5.3"
-coil = "3.6.3"
+coil = "3.7.0"
 leakcanary = "3.0-alpha-9"
 koin = "4.2.2"
-buildkonfig = "0.24.0"
+buildkonfig = "0.24.1"
 markdown = "0.46.0"
-ksoup = "0.6.0"
+ksoup = "0.7.0"
 browser = "1.10.0"
 slf4j = "2.0.20"
-latex = "1.7.5"
+latex = "1.8.1"
+hotswan = "2.4.1"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -93,6 +94,8 @@ latex-parser = { module = "io.github.huarangmeng:latex-parser", version.ref = "l
 latex-renderer = { module = "io.github.huarangmeng:latex-renderer", version.ref = "latex" }
 latex-fonts-katex = { module = "io.github.huarangmeng:latex-fonts-katex", version.ref = "latex" }
 
+hotswan-interpreter-runtime-core = { module = "com.github.skydoves.compose.hotswan:interpreter-runtime-core", version.ref = "hotswan" }
+
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
@@ -103,3 +106,4 @@ kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref =
 kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 buildkonfig = { id = "com.codingfeline.buildkonfig", version.ref = "buildkonfig" }
 androidLibrary = { id = "com.android.library", version.ref = "agp" }
+hotswan-compiler = { id = "com.github.skydoves.compose.hotswan.compiler", version.ref = "hotswan" }

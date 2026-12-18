@@ -128,7 +128,7 @@ fun SearchListScreenContent(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = modifier.fillMaxSize()) {
         SearchText(
             modifier = Modifier
                 .padding(10.dp)

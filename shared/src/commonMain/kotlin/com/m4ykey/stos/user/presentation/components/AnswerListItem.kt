@@ -1,16 +1,18 @@
 package com.m4ykey.stos.user.presentation.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.m4ykey.stos.core.formats.formatCreationDate
@@ -24,37 +26,48 @@ fun AnswerListItem(
     item : AnswerItem,
     onQuestionClick : (Int) -> Unit
 ) {
-    Column(
-        modifier = Modifier
+    ElevatedCard(
+        shape = MaterialTheme.shapes.extraLarge,
+        modifier = modifier
             .fillMaxWidth()
-            .clickable { onQuestionClick(item.questionId) }
-            .padding(bottom = 10.dp)
+            .padding(bottom = 10.dp),
+        onClick = { onQuestionClick(item.questionId) }
     ) {
-        Row(
-            modifier = modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 16.dp)
         ) {
-            UserCard(profileImage = item.owner.profileImage)
-            Spacer(modifier = modifier.width(10.dp))
-            Column(modifier = Modifier.fillMaxWidth()) {
-                TextMarkdown(
-                    text = item.owner.displayName,
-                    fontSize = 14.sp,
-                    alignment = Alignment.TopStart
-                )
-                Text(
-                    text = formatReputation(item.owner.reputation),
-                    fontSize = 12.sp
-                )
+            Row(
+                modifier = modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                UserCard(profileImage = item.owner.profileImage, size = 42.dp)
+                Spacer(modifier = modifier.width(10.dp))
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    TextMarkdown(
+                        text = item.owner.displayName,
+                        fontSize = 14.sp,
+                        alignment = Alignment.TopStart
+                    )
+                    Text(
+                        text = formatReputation(item.owner.reputation),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
             }
+            TextMarkdown(
+                alignment = Alignment.TopStart,
+                text = item.title,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                text = formatCreationDate(item.creationDate.toLong()),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium
+            )
         }
-        TextMarkdown(
-            alignment = Alignment.TopStart,
-            text = item.title
-        )
-        Text(
-            text = formatCreationDate(item.creationDate.toLong()),
-            fontSize = 13.sp
-        )
     }
 }

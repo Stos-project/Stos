@@ -104,7 +104,7 @@ fun SiteContent(
             LazyColumn(
                 state = listState,
                 verticalArrangement = Arrangement.spacedBy(15.dp),
-                contentPadding = PaddingValues(horizontal = 10.dp)
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp)
             ) {
                 items(
                     count = items.itemCount,

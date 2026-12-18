@@ -8,6 +8,6 @@ import kotlinx.coroutines.flow.Flow
 interface SearchRepository {
 
     fun searchQuestions(inTitle : String, sort : String) : Flow<PagingData<QuestionItem>>
-    fun getSearchTags() : Flow<PagingData<TagsItem>>
+    suspend fun getPopularTags(limit : Int) : List<TagsItem>
 
 }
