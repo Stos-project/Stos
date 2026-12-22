@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.buildkonfig)
     alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.hotswan.compiler)
 }
 
 val localProperties = Properties().apply {
@@ -16,8 +17,17 @@ val localProperties = Properties().apply {
     if (file.exists()) load(FileInputStream(file))
 }
 
+val versionProperties = Properties().apply {
+    load(rootProject.file("version.properties").inputStream())
+}
+
 kotlin {
-    jvm()
+    jvm {
+        compilerOptions {
+            jvmTarget = JvmTarget.JVM_21
+            freeCompilerArgs.add("-Xwhen-expressions=inline")
+        }
+    }
 
     android {
        namespace = "com.m4ykey.stos.shared"
@@ -25,7 +35,8 @@ kotlin {
        minSdk = libs.versions.android.minSdk.get().toInt()
 
        compilerOptions {
-           jvmTarget = JvmTarget.JVM_25
+           jvmTarget = JvmTarget.JVM_21
+           freeCompilerArgs.add("-Xwhen-expressions=inline")
        }
        androidResources {
            enable = true
@@ -101,6 +112,11 @@ buildkonfig {
             value = localProperties.getProperty("k")
                 ?: System.getenv("k")
                 ?: ""
+        )
+        buildConfigField(
+            type = com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING,
+            name = "VERSION",
+            value = "${versionProperties["versionMajor"]}.${versionProperties["versionMinor"]}.${versionProperties["versionPatch"]}"
         )
     }
 }

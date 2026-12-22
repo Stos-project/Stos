@@ -2,26 +2,30 @@ package com.m4ykey.stos
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.m4ykey.stos.core.ui.theme.StosTheme
 import com.m4ykey.stos.navigation.AppNavigation
+import com.m4ykey.stos.settings.domain.ThemeManager
+import com.m4ykey.stos.settings.domain.model.ThemeMode
+import org.koin.compose.koinInject
 
 @Composable
 @Preview
 fun App() {
-    val dark = isSystemInDarkTheme()
+    val themeManager : ThemeManager = koinInject()
+    val themeMode by themeManager.themeMode.collectAsStateWithLifecycle()
 
-    MaterialTheme(
-        colorScheme = if (dark) {
-            darkColorScheme()
-        } else {
-            lightColorScheme()
-        }
-    ) {
+    val darkTheme = when (themeMode) {
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+    }
+
+    StosTheme(darkTheme = darkTheme) {
         AppNavigation(
             modifier = Modifier.fillMaxSize()
         )

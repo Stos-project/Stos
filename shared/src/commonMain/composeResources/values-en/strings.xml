@@ -22,6 +22,8 @@
     <string name="related_questions">Related Questions</string>
     <string name="last_editor">Last edited by</string>
     <string name="no_answers">No Answers</string>
+    <string name="question">Question</string>
+    <string name="accepted_answer">Accepted answer</string>
     <string name="rank">Rank</string>
     <string name="comments">Comments</string>
     <string name="site">Site</string>
@@ -32,4 +34,19 @@
     <string name="settings_data_source">Data source</string>
     <string name="settings_data_source_desc">Questions and answers come from the Stack Exchange Network and are licensed under CC BY-SA 4.0.</string>
     <string name="settings_disclaimer">Stos is an unofficial client, not affiliated with or endorsed by Stack Exchange Inc.</string>
+    <string name="all_tags">All Tags</string>
+    <string name="collapse_tags">Collapse</string>
+    <string name="filter_tags">Filter tags</string>
+    <string name="no_tags">No matching tags</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_about_subtitle">An unofficial Stack Exchange client</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_information">Information</string>
+    <string name="settings_license">License</string>
+    <string name="settings_license_subtitle">Creative Commons BY-SA 4.0</string>
+    <string name="no_comments">No comments</string>
 </resources>
