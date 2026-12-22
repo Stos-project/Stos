@@ -22,6 +22,8 @@
     <string name="related_questions">Podobne Pytania</string>
     <string name="last_editor">Ostatnio edytowane przez</string>
     <string name="no_answers">Brak odpowiedzi</string>
+    <string name="question">Pytanie</string>
+    <string name="accepted_answer">Zaakceptowana odpowiedź</string>
     <string name="rank">Ranking</string>
     <string name="comments">Komentarze</string>
     <string name="site">Strony</string>
@@ -46,4 +48,5 @@
     <string name="settings_information">Informacje</string>
     <string name="settings_license">Licencja</string>
     <string name="settings_license_subtitle">Creative Commons BY-SA 4.0</string>
+    <string name="no_comments">Brak komentarzy</string>
 </resources>

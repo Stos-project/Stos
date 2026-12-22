@@ -22,6 +22,8 @@
     <string name="related_questions">Related Questions</string>
     <string name="last_editor">Last edited by</string>
     <string name="no_answers">No Answers</string>
+    <string name="question">Question</string>
+    <string name="accepted_answer">Accepted answer</string>
     <string name="rank">Rank</string>
     <string name="comments">Comments</string>
     <string name="site">Site</string>
@@ -46,4 +48,5 @@
     <string name="settings_information">Information</string>
     <string name="settings_license">License</string>
     <string name="settings_license_subtitle">Creative Commons BY-SA 4.0</string>
+    <string name="no_comments">No comments</string>
 </resources>

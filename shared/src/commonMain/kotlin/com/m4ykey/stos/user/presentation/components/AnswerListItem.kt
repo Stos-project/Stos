@@ -1,5 +1,6 @@
 package com.m4ykey.stos.user.presentation.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -36,14 +37,15 @@ fun AnswerListItem(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 16.dp)
+                .padding(horizontal = 18.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Row(
                 modifier = modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 UserCard(profileImage = item.owner.profileImage, size = 42.dp)
-                Spacer(modifier = modifier.width(10.dp))
+                Spacer(modifier = modifier.width(12.dp))
                 Column(modifier = Modifier.fillMaxWidth()) {
                     TextMarkdown(
                         text = item.owner.displayName,
